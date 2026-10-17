@@ -96,13 +96,15 @@ export default function AdminPanel() {
     }
   };
 
-  const handleFileUpload = async (folder: string, fileName: string, file: File) => {
-    setIsUploading(true);
+  const uploadMediaFile = async (folder: string, fileName: string, file: File, replace: boolean) => {
+    const setBusy = replace ? setIsUpdating : setIsUploading;
+    setBusy(true);
     try {
       const formData = new FormData();
       formData.append('file', file);
       formData.append('folder', folder);
       formData.append('fileName', fileName);
+      formData.append('replace', String(replace));
 
       const response = await fetch('/api/admin/upload', {
         method: 'POST',
@@ -112,56 +114,23 @@ export default function AdminPanel() {
       const data = await response.json();
 
       if (response.ok) {
-        alert('File uploaded successfully!');
+        alert(`${replace ? 'File updated' : 'File uploaded'} successfully!\n\n${data.url}`);
       } else {
-        if (data.gitError) {
-          // Specific GitHub error
-          alert(`${data.message}\n\nPlease check your GitHub environment variables:\n- GITHUB_TOKEN\n- GITHUB_REPO\n- GITHUB_BRANCH\n\nCheck Vercel logs for more details.`);
-        } else {
-          alert(`Failed to upload file: ${data.error || 'Unknown error'}`);
-        }
+        alert(`Failed to ${replace ? 'update' : 'upload'} file: ${data.error || 'Unknown error'}`);
       }
     } catch (error) {
       console.error('Upload error:', error);
       alert('Error uploading file. Please check your connection and try again.');
     } finally {
-      setIsUploading(false);
+      setBusy(false);
     }
   };
 
-  const handleFileUpdate = async (folder: string, fileName: string, file: File) => {
-    setIsUpdating(true);
-    try {
-      const formData = new FormData();
-      formData.append('file', file);
-      formData.append('folder', folder);
-      formData.append('fileName', fileName);
+  const handleFileUpload = (folder: string, fileName: string, file: File) =>
+    uploadMediaFile(folder, fileName, file, false);
 
-      // Use the same upload endpoint - GitHub API handles both create and update
-      const response = await fetch('/api/admin/upload', {
-        method: 'POST',
-        body: formData,
-      });
-
-      const data = await response.json();
-
-      if (response.ok) {
-        alert('File updated successfully!');
-      } else {
-        if (data.gitError) {
-          // Specific GitHub error
-          alert(`${data.message}\n\nPlease check your GitHub environment variables:\n- GITHUB_TOKEN\n- GITHUB_REPO\n- GITHUB_BRANCH\n\nCheck Vercel logs for more details.`);
-        } else {
-          alert(`Failed to update file: ${data.error || 'Unknown error'}`);
-        }
-      }
-    } catch (error) {
-      console.error('Update error:', error);
-      alert('Error updating file. Please check your connection and try again.');
-    } finally {
-      setIsUpdating(false);
-    }
-  };
+  const handleFileUpdate = (folder: string, fileName: string, file: File) =>
+    uploadMediaFile(folder, fileName, file, true);
 
   const handleContentUpdate = async (section: string, content: any[]) => {
     console.log(`Updated ${section} content:`, content);

@@ -23,8 +23,8 @@
   {
     "title": "বারুদ উপত্যকার ওপারে | Book cover design",
     "year": "2026",
-    "image": "/artworks/Barud_Upottokar_Opare.png",
-    "thumbnail": "/artworks/Barud_Upottokar_Opare.png",
+    "image": "https://res.cloudinary.com/dzo0mp9ly/image/upload/v1792268778/artworks/Barud_Upottokar_Opare.png",
+    "thumbnail": "https://res.cloudinary.com/dzo0mp9ly/image/upload/v1792268778/artworks/Barud_Upottokar_Opare.png",
     "description": " "
   },
   {
@@ -37,22 +37,22 @@
   {
     "title": "প্রতি-পাঠ | Logo design",
     "year": "2026",
-    "image": "/artworks/Protipath.png",
-    "thumbnail": "/artworks/Protipath.png",
+    "image": "https://res.cloudinary.com/dzo0mp9ly/image/upload/v1792268778/artworks/Protipath.png",
+    "thumbnail": "https://res.cloudinary.com/dzo0mp9ly/image/upload/v1792268778/artworks/Protipath.png",
     "description": " "
   },
   {
     "title": "Sizzle | Logo design",
     "year": "2025",
-    "image": "/artworks/Sizzle2.png",
-    "thumbnail": "/artworks/Sizzle2.png",
+    "image": "https://res.cloudinary.com/dzo0mp9ly/image/upload/v1792268779/artworks/Sizzle2.png",
+    "thumbnail": "https://res.cloudinary.com/dzo0mp9ly/image/upload/v1792268779/artworks/Sizzle2.png",
     "description": " "
   },
   {
     "title": "শুভ নববর্ষ",
     "year": "2026",
-    "image": "/artworks/1433.png",
-    "thumbnail": "/artworks/1433.png",
+    "image": "https://res.cloudinary.com/dzo0mp9ly/image/upload/v1792268781/artworks/1433.png",
+    "thumbnail": "https://res.cloudinary.com/dzo0mp9ly/image/upload/v1792268781/artworks/1433.png",
     "description": " "
   }
 ]

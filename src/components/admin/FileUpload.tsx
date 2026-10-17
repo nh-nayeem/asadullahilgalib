@@ -1,18 +1,19 @@
 "use client";
 
 import { useState, useEffect } from 'react';
-import { FiUpload, FiFolder, FiFile, FiTrash2, FiRefreshCw, FiEdit } from 'react-icons/fi';
+import { FiUpload, FiFolder, FiFile, FiTrash2, FiRefreshCw, FiEdit, FiCopy, FiCheck } from 'react-icons/fi';
 
 interface FileUploadProps {
-  onUpload: (folder: string, fileName: string, file: File) => void;
-  onUpdate: (folder: string, fileName: string, file: File) => void;
+  onUpload: (folder: string, fileName: string, file: File) => Promise<void>;
+  onUpdate: (folder: string, fileName: string, file: File) => Promise<void>;
   isLoading?: boolean;
   isUpdating?: boolean;
 }
 
 interface MediaFile {
   name: string;
-  path: string;
+  url: string;
+  thumbnailUrl: string;
   size: number;
   type: string;
 }
@@ -24,6 +25,7 @@ export default function FileUpload({ onUpload, onUpdate, isLoading = false, isUp
   const [mediaFiles, setMediaFiles] = useState<MediaFile[]>([]);
   const [isLoadingFiles, setIsLoadingFiles] = useState(false);
   const [editingFile, setEditingFile] = useState<string | null>(null);
+  const [copiedFile, setCopiedFile] = useState<string | null>(null);
 
   const folders = ['works', 'artworks', 'photographs', 'images', 'logos'];
 
@@ -89,7 +91,9 @@ export default function FileUpload({ onUpload, onUpdate, isLoading = false, isUp
         body: JSON.stringify({ folder: selectedFolder, oldFileName: editingFile, newFileName: fullFileName }),
       });
       const data = await response.json();
-      alert(response.ok ? 'File renamed successfully!' : `Failed to rename file: ${data.message || data.error}`);
+      alert(response.ok
+        ? `File renamed successfully! Update any content that used the old URL.\n\n${data.url}`
+        : `Failed to rename file: ${data.message || data.error}`);
       setEditingFile(null);
       setFileName('');
       loadMediaFiles();
@@ -101,12 +105,12 @@ export default function FileUpload({ onUpload, onUpdate, isLoading = false, isUp
       const fullFileName = `${fileName.trim()}.${fileExtension}`;
       
       if (editingFile) {
-        // Update existing file - use the same filename logic as upload
-        onUpdate(selectedFolder, fullFileName, selectedFile);
+        // Replace existing file - keeps the same Cloudinary URL
+        await onUpdate(selectedFolder, fullFileName, selectedFile);
         setEditingFile(null);
       } else {
         // Upload new file
-        onUpload(selectedFolder, fullFileName, selectedFile);
+        await onUpload(selectedFolder, fullFileName, selectedFile);
       }
       
       // Reset form and reload files
@@ -136,6 +140,16 @@ export default function FileUpload({ onUpload, onUpdate, isLoading = false, isUp
     } catch (error) {
       console.error('Delete error:', error);
       alert('Error deleting file');
+    }
+  };
+
+  const handleCopyUrl = async (file: MediaFile) => {
+    try {
+      await navigator.clipboard.writeText(file.url);
+      setCopiedFile(file.name);
+      setTimeout(() => setCopiedFile(null), 2000);
+    } catch (error) {
+      console.error('Copy failed:', error);
     }
   };
 
@@ -284,6 +298,13 @@ export default function FileUpload({ onUpload, onUpdate, isLoading = false, isUp
                     </div>
                     <div className="flex space-x-1">
                       <button
+                        onClick={() => handleCopyUrl(file)}
+                        className="text-gray-500 hover:text-gray-700 p-1 rounded hover:bg-gray-100"
+                        title="Copy URL"
+                      >
+                        {copiedFile === file.name ? <FiCheck size={16} /> : <FiCopy size={16} />}
+                      </button>
+                      <button
                         onClick={() => handleEdit(file.name)}
                         className="text-blue-500 hover:text-blue-700 p-1 rounded hover:bg-blue-50"
                         title="Edit file"
@@ -302,7 +323,7 @@ export default function FileUpload({ onUpload, onUpdate, isLoading = false, isUp
                   {file.type.startsWith('image/') && (
                     <div className="mt-2">
                       <img
-                        src={`/${selectedFolder}/${file.name}`}
+                        src={file.thumbnailUrl}
                         alt={file.name}
                         className="w-full h-20 object-cover rounded"
                         onError={(e) => {

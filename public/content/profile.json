@@ -3,7 +3,7 @@
   "tagline": "Visual Storyteller & Filmmaker",
   "aboutTitle": "About Galib",
   "biography": "I am an award-winning filmmaker and cultural activist, driven by a deep love for art and visual storytelling. My work explores human emotion, memory, place, and culture, inspired by everyday life and timeless artistic traditions.\n\nThrough cinema, I strive to create intimate, poetic, and visually resonant stories, where image, sound, and rhythm come together to evoke feeling and meaning. For me, filmmaking is an artistic journey of observation and sensitivity, translating lived moments into honest works that connect with people beyond language and borders.",
-  "profileImage": "/images/galib.jpg",
+  "profileImage": "https://res.cloudinary.com/dzo0mp9ly/image/upload/v1792268782/images/galib.jpg",
   "heroImage": "/images/galib_hero.png",
   "socialLinks": {
     "facebook": "https://www.facebook.com/asadullahil.galib.01/",
@@ -12,7 +12,7 @@
     "linkedin": "https://www.linkedin.com/in/asadullahilgalib01/"
   },
   "education": [
-    { "title": "Bachelor of Arts in Islamic History & Culture", "subtitle": "University of Dhaka", "period": "2022 - present", "image": "/logos/DU_Logo.png" }
+    { "title": "Bachelor of Arts in Islamic History & Culture", "subtitle": "University of Dhaka", "period": "2022 - present", "image": "https://res.cloudinary.com/dzo0mp9ly/image/upload/v1792268783/logos/DU_Logo.png" }
   ],
   "skills": [
     { "title": "Direction", "icon": "film" }, { "title": "Cinematography", "icon": "camera" }, { "title": "Screenwriting", "icon": "edit" },
@@ -20,9 +20,9 @@
     { "title": "Photography", "icon": "image" }, { "title": "Leadership", "icon": "users" }, { "title": "Project Management", "icon": "project" }, { "title": "Communication", "icon": "comments" }
   ],
   "experiences": [
-    { "title": "Post Baksho - Founder", "description": "A platform producing film and visuals content with enthusiastic young filmmakers.", "image": "/logos/Post_Baksho_Logo.png" },
-    { "title": "Youth Opportunities - Internship", "period": "6-month internship", "description": "An Award winning international youth organization.", "image": "/logos/YO_Logo.png" },
-    { "title": "Qaseeda - Co-Founder", "period": "August 2024 - January 2026", "description": "One of the founders of the famous music band Qaseeda. Worked as an Executive Manager and Creative Director.", "image": "/logos/Qaseeda_Logo.png" },
+    { "title": "Post Baksho - Founder", "description": "A platform producing film and visuals content with enthusiastic young filmmakers.", "image": "https://res.cloudinary.com/dzo0mp9ly/image/upload/v1792268783/logos/Post_Baksho_Logo.png" },
+    { "title": "Youth Opportunities - Internship", "period": "6-month internship", "description": "An Award winning international youth organization.", "image": "https://res.cloudinary.com/dzo0mp9ly/image/upload/v1792268785/logos/YO_Logo.png" },
+    { "title": "Qaseeda - Co-Founder", "period": "August 2024 - January 2026", "description": "One of the founders of the famous music band Qaseeda. Worked as an Executive Manager and Creative Director.", "image": "https://res.cloudinary.com/dzo0mp9ly/image/upload/v1792268785/logos/Qaseeda_Logo.png" },
     { "title": "Visual Projects Portfolio", "period": "5 years of experience", "description": "Worked on 50+ visual projects across various domains." }
   ],
   "certifications": [

@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { validateAdminAuth } from '@/lib/admin-auth';
-import { commitToGitHub } from '@/lib/github-api';
+import { deleteFromCloudinary, isValidMediaFolder } from '@/lib/cloudinary';
 
 export async function DELETE(request: NextRequest) {
   // Validate admin authentication
@@ -22,15 +22,14 @@ export async function DELETE(request: NextRequest) {
     }
 
     // Validate folder name
-    const allowedFolders = ['works', 'artworks', 'photographs', 'images', 'logos'];
-    if (!allowedFolders.includes(folder)) {
+    if (!isValidMediaFolder(folder)) {
       return NextResponse.json(
         { error: 'Invalid folder' },
         { status: 400 }
       );
     }
 
-    // Validate file name (prevent directory traversal)
+    // Validate file name (prevent deleting outside the folder)
     if (fileName.includes('..') || fileName.includes('/') || fileName.includes('\\')) {
       return NextResponse.json(
         { error: 'Invalid file name' },
@@ -38,36 +37,12 @@ export async function DELETE(request: NextRequest) {
       );
     }
 
-    // Commit deletion to GitHub
-    try {
-      const success = await commitToGitHub({
-        path: `public/${folder}/${fileName}`,
-        content: '', // Empty content for deletion
-        message: `Delete ${fileName} from ${folder}`,
-      });
-      
-      if (success) {
-        console.log('GitHub file deletion successful');
-      } else {
-        console.error('GitHub file deletion failed');
-        return NextResponse.json({
-          success: false,
-          message: 'Failed to delete file from GitHub. Please check your GitHub credentials.',
-          fileName,
-          folder,
-          gitError: true,
-        }, { status: 500 });
-      }
-    } catch (githubError) {
-      console.error('GitHub API error:', githubError);
-      return NextResponse.json({
-        success: false,
-        message: 'GitHub API error occurred. Please check your GitHub credentials.',
-        fileName,
-        folder,
-        gitError: true,
-        error: githubError instanceof Error ? githubError.message : 'Unknown GitHub error',
-      }, { status: 500 });
+    const deleted = await deleteFromCloudinary(folder, fileName);
+    if (!deleted) {
+      return NextResponse.json(
+        { error: 'File not found' },
+        { status: 404 }
+      );
     }
 
     return NextResponse.json({
@@ -77,18 +52,10 @@ export async function DELETE(request: NextRequest) {
       folder,
     });
 
-  } catch (error: any) {
+  } catch (error) {
     console.error('File deletion error:', error);
-    
-    if (error.code === 'ENOENT') {
-      return NextResponse.json(
-        { error: 'File not found' },
-        { status: 404 }
-      );
-    }
-
     return NextResponse.json(
-      { error: 'Failed to delete file' },
+      { error: error instanceof Error ? error.message : 'Failed to delete file' },
       { status: 500 }
     );
   }

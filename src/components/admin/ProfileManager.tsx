@@ -5,6 +5,7 @@ import { FiChevronDown, FiChevronUp, FiPlus, FiSave, FiTrash2 } from 'react-icon
 import { FaCamera, FaComments, FaEdit, FaFilm, FaImage, FaLightbulb, FaPalette, FaProjectDiagram, FaUsers, FaVideo } from 'react-icons/fa';
 import type { IconType } from 'react-icons';
 import type { ProfileContent, ProfileEntry } from '@/lib/profile-types';
+import ImageUrlInput from './ImageUrlInput';
 
 const emptyProfile: ProfileContent = {
   name: '', tagline: '', aboutTitle: '', biography: '', profileImage: '', heroImage: '',
@@ -115,7 +116,9 @@ export default function ProfileManager() {
           {(['aboutTitle', 'profileImage'] as const).map(field => (
             <label key={field} className="text-sm text-gray-700">
               <span className="block mb-1 capitalize">{field.replace(/([A-Z])/g, ' $1')}</span>
-              <input className={fieldClass} value={profile[field]} onChange={e => setProfile({ ...profile, [field]: e.target.value })} />
+              {field === 'profileImage'
+                ? <ImageUrlInput className={fieldClass} value={profile[field]} onChange={url => setProfile({ ...profile, [field]: url })} defaultFolder="images" />
+                : <input className={fieldClass} value={profile[field]} onChange={e => setProfile({ ...profile, [field]: e.target.value })} />}
             </label>
           ))}
         </div>
@@ -226,7 +229,7 @@ export default function ProfileManager() {
                   )}
                   {group.key !== 'skills' && <label className="text-sm font-medium text-gray-700"><span className="block mb-1.5">Organization or subtitle</span><input className={fieldClass} value={entry.subtitle || ''} onChange={e => updateEntry(group.key, index, 'subtitle', e.target.value)} /></label>}
                   {group.key !== 'skills' && <label className="text-sm font-medium text-gray-700"><span className="block mb-1.5">Date or period</span><input className={fieldClass} value={entry.period || ''} onChange={e => updateEntry(group.key, index, 'period', e.target.value)} /></label>}
-                  {(group.key === 'education' || group.key === 'experiences') && <label className="text-sm font-medium text-gray-700"><span className="block mb-1.5">Logo or image path <span className="font-normal text-gray-400">(optional)</span></span><input className={fieldClass} value={entry.image || ''} onChange={e => updateEntry(group.key, index, 'image', e.target.value)} /></label>}
+                  {(group.key === 'education' || group.key === 'experiences') && <label className="text-sm font-medium text-gray-700"><span className="block mb-1.5">Logo or image path <span className="font-normal text-gray-400">(optional)</span></span><ImageUrlInput className={fieldClass} value={entry.image || ''} onChange={url => updateEntry(group.key, index, 'image', url)} defaultFolder="logos" /></label>}
                   {group.key === 'awards' && <label className="text-sm font-medium text-gray-700"><span className="block mb-1.5">Symbol or emoji</span><input className={fieldClass} value={entry.icon || ''} onChange={e => updateEntry(group.key, index, 'icon', e.target.value)} /></label>}
                   {group.key !== 'skills' && <label className="text-sm font-medium text-gray-700 md:col-span-2"><span className="block mb-1.5">Description</span><textarea rows={3} className={fieldClass} value={entry.description || ''} onChange={e => updateEntry(group.key, index, 'description', e.target.value)} /></label>}
                 </div>

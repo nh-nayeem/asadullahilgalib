@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { validateAdminAuth } from '@/lib/admin-auth';
-import { getFilesFromGitHub } from '@/lib/github-api';
+import { listCloudinaryFiles, MEDIA_FOLDERS } from '@/lib/cloudinary';
 
 export async function GET(request: NextRequest) {
   // Validate admin authentication
@@ -12,24 +12,21 @@ export async function GET(request: NextRequest) {
   }
 
   try {
-    const folders = ['works', 'artworks', 'photographs', 'images', 'logos'];
-    let totalFiles = 0;
-
-    for (const folder of folders) {
-      try {
-        const files = await getFilesFromGitHub(folder);
-        // Filter out JSON files for the count
-        const nonJsonFiles = files.filter(file => !file.name.endsWith('.json') && file.name !== '.gitkeep');
-        totalFiles += nonJsonFiles.length;
-      } catch (error) {
-        // Folder might not exist or not be accessible, continue with others
-        console.log(`Folder ${folder} not found or not accessible in GitHub`);
-      }
-    }
+    const counts = await Promise.all(
+      MEDIA_FOLDERS.map(folder =>
+        listCloudinaryFiles(folder)
+          .then(files => files.length)
+          .catch(error => {
+            // Folder might not exist yet, continue with others
+            console.log(`Cloudinary folder ${folder} not accessible:`, error);
+            return 0;
+          })
+      )
+    );
 
     return NextResponse.json({
-      count: totalFiles,
-      folders: folders,
+      count: counts.reduce((sum, count) => sum + count, 0),
+      folders: MEDIA_FOLDERS,
     });
 
   } catch (error) {

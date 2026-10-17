@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { FiEdit2, FiTrash2, FiPlus, FiSave, FiX, FiChevronUp, FiChevronDown } from 'react-icons/fi';
+import ImageUrlInput from './ImageUrlInput';
 
 interface WorkItem {
   title: string;
@@ -63,6 +64,10 @@ export default function ContentManager({ onUpdate }: ContentManagerProps) {
   const [content, setContent] = useState<ContentItem[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [editingIndex, setEditingIndex] = useState<number | null>(null);
+
+  // Picker opens on the Cloudinary folder matching the section, e.g. 'artworks-home' -> 'artworks'
+  const sectionFolder = selectedSection.split('-')[0];
+  const imageFolder = ['works', 'artworks', 'photographs'].includes(sectionFolder) ? sectionFolder : 'images';
 
   // Helper functions to determine content type
   const isWorkSection = (section: string) => section.includes('works');
@@ -288,12 +293,12 @@ export default function ContentManager({ onUpdate }: ContentManagerProps) {
                       className="px-3 py-2 border border-gray-300 rounded bg-white text-gray-900 placeholder:text-gray-400"
                       placeholder="Date (optional)"
                     />
-                    <input
-                      type="url"
+                    <ImageUrlInput
                       value={(newItem as PressItem).thumbnail || ''}
-                      onChange={(e) => setNewItem({ ...newItem, thumbnail: e.target.value })}
+                      onChange={(url) => setNewItem({ ...newItem, thumbnail: url })}
                       className="px-3 py-2 border border-gray-300 rounded bg-white text-gray-900 placeholder:text-gray-400"
                       placeholder="Thumbnail URL (optional)"
+                      defaultFolder={imageFolder}
                     />
                   </>
                 )}
@@ -327,19 +332,19 @@ export default function ContentManager({ onUpdate }: ContentManagerProps) {
                 
                 {isPhotoSection(selectedSection) && (
                   <>
-                    <input
-                      type="text"
+                    <ImageUrlInput
                       value={(newItem as PhotoItem).image}
-                      onChange={(e) => setNewItem({ ...newItem, image: e.target.value })}
+                      onChange={(url) => setNewItem({ ...newItem, image: url })}
                       className="px-3 py-2 border border-gray-300 rounded bg-white text-gray-900 placeholder:text-gray-400"
                       placeholder="Image URL"
+                      defaultFolder={imageFolder}
                     />
-                    <input
-                      type="text"
+                    <ImageUrlInput
                       value={(newItem as PhotoItem).imagethumb || ''}
-                      onChange={(e) => setNewItem({ ...newItem, imagethumb: e.target.value })}
+                      onChange={(url) => setNewItem({ ...newItem, imagethumb: url })}
                       className="px-3 py-2 border border-gray-300 rounded bg-white text-gray-900 placeholder:text-gray-400"
                       placeholder="Thumbnail URL"
+                      defaultFolder={imageFolder}
                     />
                   </>
                 )}
@@ -353,19 +358,19 @@ export default function ContentManager({ onUpdate }: ContentManagerProps) {
                       className="px-3 py-2 border border-gray-300 rounded bg-white text-gray-900 placeholder:text-gray-400"
                       placeholder="Year"
                     />
-                    <input
-                      type="text"
+                    <ImageUrlInput
                       value={(newItem as ArtworkItem).image}
-                      onChange={(e) => setNewItem({ ...newItem, image: e.target.value })}
+                      onChange={(url) => setNewItem({ ...newItem, image: url })}
                       className="px-3 py-2 border border-gray-300 rounded bg-white text-gray-900 placeholder:text-gray-400"
                       placeholder="Image URL"
+                      defaultFolder={imageFolder}
                     />
-                    <input
-                      type="text"
+                    <ImageUrlInput
                       value={(newItem as ArtworkItem).thumbnail}
-                      onChange={(e) => setNewItem({ ...newItem, thumbnail: e.target.value })}
+                      onChange={(url) => setNewItem({ ...newItem, thumbnail: url })}
                       className="px-3 py-2 border border-gray-300 rounded bg-white text-gray-900 placeholder:text-gray-400"
                       placeholder="Thumbnail URL"
+                      defaultFolder={imageFolder}
                     />
                     <textarea
                       value={(newItem as ArtworkItem).description || ''}
@@ -393,12 +398,12 @@ export default function ContentManager({ onUpdate }: ContentManagerProps) {
                       className="px-3 py-2 border border-gray-300 rounded bg-white text-gray-900 placeholder:text-gray-400"
                       placeholder="Role"
                     />
-                    <input
-                      type="text"
+                    <ImageUrlInput
                       value={(newItem as WorkItem).image}
-                      onChange={(e) => setNewItem({ ...newItem, image: e.target.value })}
+                      onChange={(url) => setNewItem({ ...newItem, image: url })}
                       className="px-3 py-2 border border-gray-300 rounded bg-white text-gray-900 placeholder:text-gray-400"
                       placeholder="Image URL"
+                      defaultFolder={imageFolder}
                     />
                     <input
                       type="text"
@@ -496,12 +501,12 @@ export default function ContentManager({ onUpdate }: ContentManagerProps) {
                               className="px-3 py-2 border border-gray-300 rounded bg-white text-gray-900 placeholder:text-gray-400"
                               placeholder="Date (optional)"
                             />
-                            <input
-                              type="url"
+                            <ImageUrlInput
                               value={(item as PressItem).thumbnail || ''}
-                              onChange={(e) => handleUpdateItem(index, 'thumbnail', e.target.value)}
+                              onChange={(url) => handleUpdateItem(index, 'thumbnail', url)}
                               className="px-3 py-2 border border-gray-300 rounded bg-white text-gray-900 placeholder:text-gray-400"
                               placeholder="Thumbnail URL"
+                              defaultFolder={imageFolder}
                             />
                           </>
                         )}
@@ -535,19 +540,19 @@ export default function ContentManager({ onUpdate }: ContentManagerProps) {
                         
                         {isPhotoSection(selectedSection) && (
                           <>
-                            <input
-                              type="text"
+                            <ImageUrlInput
                               value={(item as PhotoItem).image}
-                              onChange={(e) => handleUpdateItem(index, 'image', e.target.value)}
+                              onChange={(url) => handleUpdateItem(index, 'image', url)}
                               className="px-3 py-2 border border-gray-300 rounded bg-white text-gray-900 placeholder:text-gray-400"
                               placeholder="Image URL"
+                              defaultFolder={imageFolder}
                             />
-                            <input
-                              type="text"
+                            <ImageUrlInput
                               value={(item as PhotoItem).imagethumb || ''}
-                              onChange={(e) => handleUpdateItem(index, 'imagethumb', e.target.value)}
+                              onChange={(url) => handleUpdateItem(index, 'imagethumb', url)}
                               className="px-3 py-2 border border-gray-300 rounded bg-white text-gray-900 placeholder:text-gray-400"
                               placeholder="Thumbnail URL"
+                              defaultFolder={imageFolder}
                             />
                           </>
                         )}
@@ -561,19 +566,19 @@ export default function ContentManager({ onUpdate }: ContentManagerProps) {
                               className="px-3 py-2 border border-gray-300 rounded bg-white text-gray-900 placeholder:text-gray-400"
                               placeholder="Year"
                             />
-                            <input
-                              type="text"
+                            <ImageUrlInput
                               value={(item as ArtworkItem).image}
-                              onChange={(e) => handleUpdateItem(index, 'image', e.target.value)}
+                              onChange={(url) => handleUpdateItem(index, 'image', url)}
                               className="px-3 py-2 border border-gray-300 rounded bg-white text-gray-900 placeholder:text-gray-400"
                               placeholder="Image URL"
+                              defaultFolder={imageFolder}
                             />
-                            <input
-                              type="text"
+                            <ImageUrlInput
                               value={(item as ArtworkItem).thumbnail}
-                              onChange={(e) => handleUpdateItem(index, 'thumbnail', e.target.value)}
+                              onChange={(url) => handleUpdateItem(index, 'thumbnail', url)}
                               className="px-3 py-2 border border-gray-300 rounded bg-white text-gray-900 placeholder:text-gray-400"
                               placeholder="Thumbnail URL"
+                              defaultFolder={imageFolder}
                             />
                             <textarea
                               value={(item as ArtworkItem).description || ''}
@@ -601,12 +606,12 @@ export default function ContentManager({ onUpdate }: ContentManagerProps) {
                               className="px-3 py-2 border border-gray-300 rounded bg-white text-gray-900 placeholder:text-gray-400"
                               placeholder="Role"
                             />
-                            <input
-                              type="text"
+                            <ImageUrlInput
                               value={(item as WorkItem).image}
-                              onChange={(e) => handleUpdateItem(index, 'image', e.target.value)}
+                              onChange={(url) => handleUpdateItem(index, 'image', url)}
                               className="px-3 py-2 border border-gray-300 rounded bg-white text-gray-900 placeholder:text-gray-400"
                               placeholder="Image URL"
+                              defaultFolder={imageFolder}
                             />
                             <input
                               type="text"

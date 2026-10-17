@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { validateAdminAuth } from '@/lib/admin-auth';
-import { renameOnGitHub } from '@/lib/github-api';
+import { isValidMediaFolder, renameOnCloudinary } from '@/lib/cloudinary';
 
 export async function POST(request: NextRequest) {
   // Validate admin authentication
@@ -22,15 +22,14 @@ export async function POST(request: NextRequest) {
     }
 
     // Validate folder name
-    const allowedFolders = ['works', 'artworks', 'photographs', 'images', 'logos'];
-    if (!allowedFolders.includes(folder)) {
+    if (!isValidMediaFolder(folder)) {
       return NextResponse.json(
         { error: 'Invalid folder' },
         { status: 400 }
       );
     }
 
-    // Validate file names (prevent directory traversal)
+    // Validate file names (prevent moving outside the folder)
     for (const name of [oldFileName, newFileName]) {
       if (name.includes('..') || name.includes('/') || name.includes('\\')) {
         return NextResponse.json(
@@ -44,34 +43,22 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({
         success: true,
         message: 'File name unchanged',
-        path: `/${folder}/${newFileName}`,
       });
     }
 
-    const success = await renameOnGitHub(
-      `public/${folder}/${oldFileName}`,
-      `public/${folder}/${newFileName}`,
-      `Rename ${oldFileName} to ${newFileName} in ${folder}`,
-    );
-
-    if (!success) {
-      return NextResponse.json({
-        success: false,
-        message: 'Failed to rename file on GitHub. Please check your GitHub credentials.',
-        gitError: true,
-      }, { status: 500 });
-    }
+    const result = await renameOnCloudinary(folder, oldFileName, newFileName);
 
     return NextResponse.json({
       success: true,
       message: 'File renamed successfully',
-      path: `/${folder}/${newFileName}`,
+      publicId: result.publicId,
+      url: result.url,
     });
 
   } catch (error) {
     console.error('File rename error:', error);
     return NextResponse.json(
-      { error: 'Failed to rename file' },
+      { error: error instanceof Error ? error.message : 'Failed to rename file' },
       { status: 500 }
     );
   }
