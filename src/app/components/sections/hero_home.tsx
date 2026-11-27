@@ -9,7 +9,7 @@ const Hero = () => {
       <div className="absolute inset-0 z-0">
         <Image
           src="/images/galib_hero.png"
-          alt="Background"
+          alt="Asadullahil Galib, filmmaker and visual storyteller"
           fill
           className="object-cover opacity-40 md:object-center object-[85%_center]"
           priority
